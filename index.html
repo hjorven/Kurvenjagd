@@ -3,59 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kurvenjagd: Exponentialfunktionen</title>
+<title>Kurvenjagd: Analysis 12 GK</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--fg:#111827;--line:#cbd5e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--fg:#f3f4f6;--line:#475569}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#111827;--fg:#f3f4f6;--line:#475569}
+:root{color-scheme:light dark;--bg:#fff;--fg:#111827;--line:#cbd5e1;--muted:#64748b;--box:#f1f5f9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--fg:#f3f4f6;--line:#475569;--muted:#94a3b8;--box:#1f2937}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111827;--fg:#f3f4f6;--line:#475569;--muted:#94a3b8;--box:#1f2937}
 body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,sans-serif}
 main{max-width:460px;margin:auto;padding:24px 16px}
-button{display:block;width:100%;margin-top:10px;padding:12px;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px}
+h1{margin:0 0 4px}
+h2{font-size:1.25em}
+sup{font-size:.7em;line-height:0}
+.k{color:var(--muted);font-size:.85em;margin:0}
+.e{background:var(--box);border-radius:8px;padding:10px 12px;font-size:.95em}
+button{display:block;width:100%;margin-top:10px;padding:12px;font:inherit;color:inherit;text-align:left;background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+button:disabled{cursor:default}
 button.ok{background:#15803d;color:#fff}
 button.no{background:#b91c1c;color:#fff}
+button.go{text-align:center;font-weight:600}
 </style>
 </head>
 <body>
 <main id="m"></main>
 <script>
-// Frage | richtig | falsch | falsch
-const Q=`Was ist 2³?|8|6|9
-Was ist 5⁰?|1|0|5
-Was ist e⁰?|1|0|e
-f(x) = 2ˣ. Was ist f(4)?|16|8|6
-f(x) = 3 · 2ˣ. Was ist f(0)?|3|0|6
-f(x) = 5 · 2ˣ. Was ist f(2)?|20|100|10
-Anfangswert von f(x) = 7 · 3ˣ?|7|3|21
-Wachstumsfaktor von f(x) = 7 · 3ˣ?|3|7|21
-f(x) = 2ˣ ist …|wachsend|fallend|konstant
-f(x) = 0,5ˣ ist …|fallend|wachsend|konstant
-Löse: 2ˣ = 8|x = 3|x = 4|x = 6
-Löse: eˣ = 1|x = 0|x = 1|x = e
-Löse: eˣ = 5|x = ln(5)|x = 5|x = e⁵
-Ableitung von eˣ?|eˣ|x · eˣ⁻¹|1
-Ableitung von e²ˣ?|2 · e²ˣ|e²ˣ|2x · e²ˣ
-Vereinfache: e² · e³|e⁵|e⁶|e
-Wo schneidet y = 2ˣ die y-Achse?|(0 | 1)|(0 | 2)|(1 | 0)
-Hat eˣ eine Nullstelle?|Nein|Ja, bei x = 0|Ja, bei x = 1
-10 Bakterien verdoppeln sich stündlich. Wie viele nach 3 Stunden?|80|60|30
-40 g, Halbwertszeit 1 Tag. Rest nach 2 Tagen?|10 g|20 g|0 g`.split("\n").map(z=>z.split("|"));
+// Schreibweise: x^2, e^x, e^{−0,5t} werden hochgestellt.
+// Jede Frage: [Frage, [richtig, falsch, falsch, …], Erklärung]
+const T=[
+["Ganzrationale Funktionen",[
+["Welchen Grad hat f(x) = −2x^3 + 4x^5 − 1?",["5","3","4","−2"],"Der Grad ist der höchste Exponent von x, hier 5."],
+["Welche Symmetrie hat f(x) = 2x^4 − 2x^2?",["Achsensymmetrie zur y-Achse","Punktsymmetrie zum Ursprung","keine Symmetrie"],"Nur gerade Exponenten → f(−x) = f(x) → achsensymmetrisch zur y-Achse."],
+["Welche Symmetrie hat f(x) = −2x^3 + x?",["Punktsymmetrie zum Ursprung","Achsensymmetrie zur y-Achse","keine Symmetrie"],"Nur ungerade Exponenten → f(−x) = −f(x) → punktsymmetrisch zum Ursprung."],
+["Welche Symmetrie hat f(x) = x^3 + 4x^2 + 4x?",["keine Symmetrie zum Ursprung oder zur y-Achse","Achsensymmetrie zur y-Achse","Punktsymmetrie zum Ursprung"],"Gerade (x^2) und ungerade (x^3, x) Exponenten gemischt → keine dieser Symmetrien."],
+["Globalverhalten von f(x) = −2x^3?",["x → −∞: f(x) → +∞;  x → +∞: f(x) → −∞","x → −∞: f(x) → −∞;  x → +∞: f(x) → +∞","x → ±∞: f(x) → −∞"],"Ungerader Grad mit negativem Leitkoeffizient: Der Graph kommt von links oben und geht nach rechts unten."],
+["Globalverhalten von f(x) = (x − 2)^4?",["x → ±∞: f(x) → +∞","x → ±∞: f(x) → −∞","x → −∞: f(x) → −∞;  x → +∞: f(x) → +∞"],"Gerader Grad, positiver Leitkoeffizient: Beide Enden zeigen nach oben."],
+["Nullstellen von f(x) = x^3 + 4x^2 + 4x?",["x = 0 und x = −2","x = 0 und x = 2","x = −2 und x = 2","x = 0 und x = −4"],"Ausklammern: x(x^2 + 4x + 4) = x(x + 2)^2 = 0 → x = 0 oder x = −2."],
+["Nullstellen von f(x) = −2x^2 + 3?",["x = ±√1,5","x = ±√3","x = ±1,5","keine"],"−2x^2 + 3 = 0 → x^2 = 1,5 → x = ±√1,5 ≈ ±1,22."],
+["Nullstellen von f(x) = 2x^4 − 2x^2?",["x = 0, x = 1, x = −1","nur x = 0","x = 1, x = −1","x = 0, x = 2"],"2x^2(x^2 − 1) = 0 → x = 0 (doppelt) oder x = ±1."],
+["Löse x^4 − 5x^2 + 4 = 0.",["x = ±1 und x = ±2","x = 1 und x = 4","x = ±1 und x = ±4","x = ±2"],"Substitution z = x^2: z^2 − 5z + 4 = 0 → z = 1 oder z = 4 → x = ±1, x = ±2."],
+["Wie viele Nullstellen hat eine Funktion 3. Grades höchstens?",["3","2","4","unendlich viele"],"Eine ganzrationale Funktion n-ten Grades hat höchstens n Nullstellen."],
+["Wo schneidet f(x) = x^3 − 2x + 5 die y-Achse?",["S_y(0 | 5)","S_y(5 | 0)","S_y(0 | −2)","S_y(0 | 1)"],"y-Achsenabschnitt: f(0) = 5."],
+["Wie viele Extrempunkte hat eine Funktion 4. Grades höchstens?",["3","4","2","5"],"f′ hat Grad 3 und damit höchstens 3 Nullstellen."]
+]],
+["Änderungsraten",[
+["Womit berechnet man die mittlere Änderungsrate von f im Intervall [a; b]?",["(f(b) − f(a)) / (b − a)","(b − a) / (f(b) − f(a))","f(b) − f(a)","(f(b) + f(a)) / 2"],"Das ist der Differenzenquotient: Δy durch Δx."],
+["Die mittlere Änderungsrate entspricht anschaulich der Steigung …",["der Sekante durch (a | f(a)) und (b | f(b))","der Tangente an der Stelle a","der Normalen an der Stelle b"],"Zwei Punkte des Graphen → Sekante."],
+["Mittlere Änderungsrate von f(x) = 3x^2 − 1 im Intervall [2; 4]?",["18","36","9","12"],"f(4) = 47, f(2) = 11 → (47 − 11) / (4 − 2) = 36 / 2 = 18."],
+["s(t) = 2t^2 (s in m, t in s). Durchschnittsgeschwindigkeit zwischen t = 1 und t = 3?",["8 m/s","16 m/s","4 m/s","9 m/s"],"(s(3) − s(1)) / (3 − 1) = (18 − 2) / 2 = 8."],
+["Mittlere Änderungsrate von f(x) = (x + 1)^2 − 2 im Intervall [−3; 1]?",["0","2","−2","4"],"f(−3) = 2 und f(1) = 2 → Sekantensteigung 0, obwohl der Graph nicht waagerecht verläuft."],
+["Eine Wanderung steigt auf 2 km Strecke von 860 m auf 1260 m Höhe. Durchschnittliche Steigung?",["20 %","40 %","2 %","0,4 %"],"400 m / 2000 m = 0,2 = 20 %."],
+["Plastiktüten: 2000 waren es 7 Mrd., 2012 noch 6,1 Mrd. Mittlere Änderungsrate?",["−0,075 Mrd. pro Jahr","−0,9 Mrd. pro Jahr","0,075 Mrd. pro Jahr","−0,75 Mrd. pro Jahr"],"(6,1 − 7) / (2012 − 2000) = −0,9 / 12 = −0,075. Der Verbrauch sank im Schnitt um 75 Mio. Tüten pro Jahr."],
+["Die lokale Änderungsrate an der Stelle x_0 entspricht der Steigung …",["der Tangente im Punkt (x_0 | f(x_0))","einer Sekante","der Normalen","der x-Achse"],"Lässt man das Intervall immer kleiner werden, gehen die Sekanten in die Tangente über."],
+["Wie heißt der Grenzwert des Differenzenquotienten?",["Differenzialquotient","Differenzenquotient","Mittelwert","Steigungswinkel"],"f′(x_0) = lim_{h→0} (f(x_0 + h) − f(x_0)) / h heißt Differenzialquotient."],
+["h-Methode, f(x) = x^2 bei x_0 = 4: ((4 + h)^2 − 16) / h vereinfacht sich zu …",["8 + h, also f′(4) = 8","8, also f′(4) = 8 + h","h, also f′(4) = 0","16 + h, also f′(4) = 16"],"(16 + 8h + h^2 − 16) / h = 8 + h → für h → 0 ergibt sich 8."],
+["Freier Fall s(t) = 5t^2. Momentangeschwindigkeit bei t = 2?",["20 m/s","10 m/s","40 m/s","25 m/s"],"(5(2 + h)^2 − 20) / h = 20 + 5h → 20 m/s."],
+["Felix rechnet für f(x) = −5x^2: „f′(1) = lim (−5h) = 0“. Was ist richtig?",["f′(1) = −10","f′(1) = 0","f′(1) = −5","f′(1) = 10"],"(−5(1 + h)^2 + 5) / h = (−10h − 5h^2) / h = −10 − 5h → −10. Felix hat den Term −10h vergessen."],
+["90 km Autobahn in 54 min, aber mit 120 km/h geblitzt. Kann das sein?",["Ja, 100 km/h ist nur der Durchschnitt","Nein, er fuhr immer genau 100 km/h","Nein, er fuhr höchstens 90 km/h"],"Durchschnitt: 90 km / 0,9 h = 100 km/h. Die momentane Geschwindigkeit kann zeitweise höher sein."]
+]],
+["Ableitungsregeln",[
+["Ableitung von f(x) = x^5?",["5x^4","x^4","5x^5","4x^5"],"Potenzregel: (x^n)′ = n·x^{n−1}."],
+["Ableitung von f(x) = a·x^n?",["a·n·x^{n−1}","n·x^{n−1}","a·x^{n−1}","a·n·x^n"],"Faktorregel und Potenzregel kombiniert."],
+["Ableitung von f(x) = 3x^4 − x + 13?",["12x^3 − 1","12x^3 − 1 + 13","12x^3","3x^3 − 1"],"Summenregel: (3x^4)′ = 12x^3, (−x)′ = −1, (13)′ = 0."],
+["Ableitung einer Konstanten, z. B. f(x) = 7?",["0","7","1","7x"],"Konstanten fallen weg: Der Graph ist waagerecht, die Steigung ist 0."],
+["Ableitung von f(x) = −1/3·x^4 + 4x^2 + 1?",["−4/3·x^3 + 8x","−1/3·x^3 + 8x","−4/3·x^3 + 8x + 1","−4x^3 + 8x"],"4 · (−1/3) = −4/3 und 2 · 4 = 8."],
+["Ableitung von f(x) = √x?",["1 / (2√x)","2√x","1 / √x","½·x^2"],"√x = x^{½} → ½·x^{−½} = 1 / (2√x)."],
+["Ableitung von f(x) = ∛x?",["1 / (3·∛x^2)","3·∛x^2","1 / (3∛x)","⅓·x^3"],"∛x = x^{⅓} → ⅓·x^{−⅔} = 1 / (3·∛x^2)."],
+["Ableitung von f(x) = 1/x?",["−1/x^2","1/x^2","ln x","−1/x"],"1/x = x^{−1} → −1·x^{−2} = −1/x^2."],
+["Ableitung von f(x) = 2/x^2?",["−4/x^3","4/x^3","−4/x","2/(2x)"],"2x^{−2} → −4x^{−3} = −4/x^3."],
+["f(x) = 0,5x^2 + 3. Steigung an der Stelle x_0 = 2?",["2","5","1","4"],"f′(x) = x → f′(2) = 2."],
+["Welchen Grad hat die Ableitung einer Funktion 4. Grades?",["3","4","5","2"],"Beim Ableiten sinkt der Grad um 1."],
+["Graphisches Ableiten: Wo f steigt, verläuft der Graph von f′ …",["oberhalb der x-Achse","unterhalb der x-Achse","genau auf der x-Achse"],"Steigend heißt f′(x) > 0."],
+["Graphisches Ableiten: Bei einem Hochpunkt von f hat f′ …",["eine Nullstelle mit Vorzeichenwechsel von + nach −","einen Hochpunkt","eine Nullstelle mit Vorzeichenwechsel von − nach +","keine Besonderheit"],"Vor dem Hochpunkt steigt f (f′ > 0), danach fällt f (f′ < 0)."],
+["f ist eine Parabel (2. Grades). Wie sieht der Graph von f′ aus?",["eine Gerade","eine Parabel","eine waagerechte Gerade","eine kubische Kurve"],"Grad 2 → f′ hat Grad 1."]
+]],
+["Steigung, Tangente & Winkel",[
+["f(x) = −2x^3 + 2x − 2. Steigung an der Stelle x = 2?",["−22","−14","−18","−46"],"f′(x) = −6x^2 + 2 → f′(2) = −24 + 2 = −22."],
+["f(x) = −2x^3 + 2x − 2. Wo hat der Graph die Steigung −52?",["x = 3 und x = −3","nur x = 3","x = 9","x = ±√52"],"−6x^2 + 2 = −52 → x^2 = 9 → x = ±3."],
+["f(x) = x^3 − 2. Wo hat der Graph die Steigung 48?",["x = 4 und x = −4","nur x = 4","x = 16","x = ±√48"],"3x^2 = 48 → x^2 = 16 → x = ±4."],
+["Wie hängen Steigungswinkel α und Steigung zusammen?",["tan α = f′(x_1)","sin α = f′(x_1)","α = f′(x_1)","cos α = f′(x_1)"],"Die Tangentensteigung ist der Tangens des Steigungswinkels."],
+["f(x) = x^2 − 5x. Steigungswinkel an der Stelle x = 4?",["α ≈ 71,6°","α ≈ 3°","α ≈ 18,4°","α ≈ 45°"],"f′(4) = 2·4 − 5 = 3 → α = tan^{−1}(3) ≈ 71,57°."],
+["f(x) = x^2 − 5x. An welcher Stelle beträgt der Steigungswinkel 45°?",["x = 3","x = 2,5","x = 45","x = 1"],"tan 45° = 1 → 2x − 5 = 1 → x = 3."],
+["f(x) = 5x^2 − 2x + 3. Wo beträgt der Steigungswinkel 82,875°?",["x = 1","x = 8","x = 0,8","x = 2"],"tan 82,875° ≈ 8 → 10x − 2 = 8 → x = 1."],
+["Eine Steigung von 80 % entspricht einem Steigungswinkel von etwa …",["38,7°","80°","51,3°","72°"],"tan^{−1}(0,8) ≈ 38,66°."],
+["Tangente an f(x) = 3x^2 − 3x an der Stelle x = 2?",["t(x) = 9x − 12","t(x) = 9x + 6","t(x) = 6x − 6","t(x) = 9x − 6"],"f(2) = 6, f′(x) = 6x − 3 → m = 9. 6 = 9·2 + n → n = −12."],
+["Tangente an f(x) = 5x^2 − 2x + 3 an der Stelle x = 3?",["t(x) = 28x − 42","t(x) = 28x + 42","t(x) = 42x − 28","t(x) = 30x − 48"],"f(3) = 42, f′(x) = 10x − 2 → m = 28. 42 = 28·3 + n → n = −42."],
+["Steht m_t für die Tangentensteigung, so gilt für die Normalensteigung …",["m_n = −1 / m_t","m_n = 1 / m_t","m_n = −m_t","m_n = m_t"],"Tangente und Normale stehen senkrecht: m_t · m_n = −1."],
+["Normale an f(x) = x^2 − 4x im Punkt P(1 | −3)?",["n(x) = 0,5x − 3,5","n(x) = −2x − 1","n(x) = 2x − 5","n(x) = −0,5x − 2,5"],"f′(1) = −2 → m_n = 1/2. −3 = 0,5·1 + n → n = −3,5."],
+["f(x) = x^2 + 1 und g(x) = x^2 + 2x − 1 schneiden sich bei x = 1. Schnittwinkel?",["γ ≈ 12,5°","γ ≈ 2°","γ ≈ 139,4°","γ ≈ 63,4°"],"f′(1) = 2 → α ≈ 63,43°; g′(1) = 4 → β ≈ 75,96°. γ = |α − β| ≈ 12,53°."],
+["Ergibt |α − β| einen Winkel γ > 90°, dann ist der Schnittwinkel …",["180° − γ","γ − 90°","90° − γ","γ"],"Als Schnittwinkel gibt man den kleineren der beiden Winkel an."],
+["f(x) = x^4 + 2x^3 − 1 und g(x) = 2x schneiden sich in P(1 | 2). Tangente an f in P?",["t(x) = 10x − 8","t(x) = 10x + 2","t(x) = 2x","t(x) = 4x − 2"],"f′(x) = 4x^3 + 6x^2 → f′(1) = 10. 2 = 10 + n → n = −8."],
+["f(x) = x^4 + 2x^3 − 1 und g(x) = 2x in P(1 | 2). Schnittwinkel?",["γ ≈ 20,9°","γ ≈ 8°","γ ≈ 84,3°","γ ≈ 63,4°"],"tan^{−1}(10) ≈ 84,29°, tan^{−1}(2) ≈ 63,43° → γ ≈ 20,85°."]
+]],
+["Kurvenuntersuchung",[
+["Notwendige Bedingung für eine Extremstelle x_E?",["f′(x_E) = 0","f″(x_E) = 0","f(x_E) = 0","f‴(x_E) ≠ 0"],"An einer Extremstelle ist die Tangente waagerecht."],
+["f′(x_E) = 0 und f″(x_E) < 0. Was liegt vor?",["Hochpunkt (Maximum)","Tiefpunkt (Minimum)","Wendepunkt","Sattelpunkt"],"f″ < 0 → rechtsgekrümmt → Hochpunkt."],
+["f′(x_E) = 0 und f″(x_E) > 0. Was liegt vor?",["Tiefpunkt (Minimum)","Hochpunkt (Maximum)","Wendepunkt","Sattelpunkt"],"f″ > 0 → linksgekrümmt → Tiefpunkt."],
+["Wie berechnet man die y-Koordinate eines Extrempunkts?",["x_E in f einsetzen","x_E in f′ einsetzen","x_E in f″ einsetzen","f(x) = 0 lösen"],"Der Punkt liegt auf dem Graphen von f: E(x_E | f(x_E))."],
+["Ist f″(x) > 0 in einem Intervall, dann ist der Graph dort …",["linksgekrümmt","rechtsgekrümmt","fallend","steigend"],"f″ > 0: Die Steigung nimmt zu → Linkskurve."],
+["Hinreichende Bedingung für eine Wendestelle x_W?",["f″(x_W) = 0 und f‴(x_W) ≠ 0","f′(x_W) = 0 und f″(x_W) ≠ 0","f″(x_W) = 0 und f′(x_W) ≠ 0","f(x_W) = 0 und f′(x_W) = 0"],"Alternativ: f″ hat bei x_W einen Vorzeichenwechsel."],
+["Was ist ein Sattelpunkt?",["Ein Wendepunkt mit Steigung 0","Ein Hochpunkt mit f″ = 0","Ein Tiefpunkt mit f′ ≠ 0","Ein Schnittpunkt mit der x-Achse"],"Bedingungen: f′(x_S) = 0, f″(x_S) = 0 und f‴(x_S) ≠ 0."],
+["NEW-Regel: Eine Nullstelle von f′ (mit VZW) ist bei f …",["eine Extremstelle","eine Wendestelle","eine Nullstelle","ein Sattelpunkt"],"N → E: Nullstelle der Ableitung = Extremstelle der Funktion."],
+["NEW-Regel: Ein Extrempunkt von f′ ist bei f …",["eine Wendestelle","eine Extremstelle","eine Nullstelle","eine Polstelle"],"E → W: An der Wendestelle ist die Steigung von f maximal bzw. minimal."],
+["Hochpunkt von f(x) = x^3 − 3x?",["H(−1 | 2)","H(1 | −2)","H(0 | 0)","H(−1 | −2)"],"f′(x) = 3x^2 − 3 = 0 → x = ±1. f″(−1) = −6 < 0 → Hochpunkt, f(−1) = 2."],
+["Wendepunkt von f(x) = x^3 − 3x?",["W(0 | 0)","W(1 | −2)","W(−1 | 2)","keiner"],"f″(x) = 6x = 0 → x = 0; f‴(0) = 6 ≠ 0."],
+["Monotonie von f(x) = x^2 − 4x?",["fallend für x < 2, steigend für x > 2","steigend für x < 2, fallend für x > 2","fallend für x < 4, steigend für x > 4","überall steigend"],"f′(x) = 2x − 4 ist negativ für x < 2 und positiv für x > 2."],
+["Wendestellen von f(x) = ¼x^4 − ½x^3 + 1?",["x = 0 und x = 1","nur x = 1","x = 0 und x = 1,5","x = 1 und x = 2"],"f′ = x^3 − 1,5x^2, f″ = 3x^2 − 3x = 3x(x − 1) = 0. f‴ = 6x − 3 ist bei 0 und 1 ungleich 0."],
+["Sattelpunkt von f(x) = 0,25x^4 − x^3 + 1?",["S(0 | 1)","S(3 | −5,75)","S(2 | −3)","keiner"],"f′ = x^2(x − 3), f″ = 3x(x − 2). Bei x = 0: f′ = f″ = 0, f‴(0) = −6 ≠ 0. (3 | −5,75) ist ein Tiefpunkt."],
+["f(x) = x^4: f′(0) = 0 und f″(0) = 0. Was liegt bei x = 0 vor?",["ein Tiefpunkt","ein Sattelpunkt","ein Wendepunkt","ein Hochpunkt"],"f″ = 0 entscheidet nichts. Vorzeichenwechsel von f′ = 4x^3 prüfen: − → + → Tiefpunkt."],
+["f(x) = −1/60·x^5 − 1/12·x^4. Art des Extrempunkts bei x = −4?",["Tiefpunkt T(−4 | −64/15)","Hochpunkt H(−4 | −64/15)","Tiefpunkt T(−4 | 0)","Sattelpunkt"],"f′ = −1/12·x^3(x + 4), f″ = −x^2(x/3 + 1). f″(−4) = 16/3 > 0 → Tiefpunkt, f(−4) = −64/15 ≈ −4,27."],
+["Ein realer Bestand B(t) wächst. Wann nimmt er am stärksten zu?",["an der Wendestelle von B (Maximum von B′)","am Hochpunkt von B","an der Nullstelle von B","bei t = 0"],"Die Zunahme wird durch B′ beschrieben. B′ ist maximal, wo B″ = 0 ist → Wendestelle."],
+["V(t) beschreibt die Wassermenge in einem Becken. Was bedeutet V′(t) < 0?",["Es fließt mehr Wasser ab als zu","Das Becken ist leer","Die Wassermenge ist negativ","Es fließt mehr Wasser zu als ab"],"V′ ist die momentane Änderungsrate: negativ → die Wassermenge nimmt ab."]
+]],
+["Wachstum & Logarithmus",[
+["Eine Pflanze ist 10 cm hoch und wächst wöchentlich um 20 %. Wachstumsgleichung?",["f(x) = 10·1,2^x","f(x) = 10·0,2^x","f(x) = 10 + 1,2x","f(x) = 1,2·10^x"],"Anfangswert a_0 = 10, Wachstumsfaktor q = 1 + 0,2 = 1,2."],
+["Von 20 mg Wirkstoff wird pro Tag ¼ abgebaut. Wachstumsgleichung?",["f(x) = 20·0,75^x","f(x) = 20·0,25^x","f(x) = 20 − 0,25x","f(x) = 20·1,25^x"],"Pro Tag bleiben ¾ übrig → q = 0,75."],
+["f(x) = a_0·q^x mit 0 < q < 1 beschreibt …",["exponentielle Abnahme","exponentielle Zunahme","lineares Wachstum","konstante Werte"],"Werte werden im gleichen Zeitraum immer mit q < 1 multipliziert."],
+["Tabelle: x = 0 → y = 3; x = 1 → y = 3,9; x = 4 → y ≈ 8,57. Gleichung?",["f(x) = 3·1,3^x","f(x) = 3·0,9^x","f(x) = 3,9·1,3^x","f(x) = 3 + 0,9x"],"q = 3,9 / 3 = 1,3. Probe: 3·1,3^4 ≈ 8,57."],
+["Tabelle: x = 0 → y = 40; x = 2 → y = 14,4; x = 3 → y = 8,64. Gleichung?",["f(x) = 40·0,6^x","f(x) = 40·0,36^x","f(x) = 40·0,8^x","f(x) = 14,4·0,6^x"],"q^2 = 14,4 / 40 = 0,36 → q = 0,6. Probe: 40·0,6^3 = 8,64."],
+["10 Bakterien verdoppeln sich stündlich. Wie viele sind es nach 3 Stunden?",["80","60","30","40"],"10·2^3 = 80."],
+["40 g, Halbwertszeit 1 Tag. Wie viel ist nach 2 Tagen übrig?",["10 g","20 g","0 g","5 g"],"40·(½)^2 = 10."],
+["Was bedeutet log_a b = x?",["a^x = b","x^a = b","b^x = a","a·x = b"],"Der Logarithmus ist der Exponent, mit dem man a potenzieren muss, um b zu erhalten."],
+["log_2 128 = ?",["7","64","6","8"],"2^7 = 128."],
+["log_3 (27^2) = ?",["6","9","5","729"],"log_3 (27^2) = 2·log_3 27 = 2·3 = 6."],
+["log_3 4,5 + log_3 18 = ?",["4","3","22,5","81"],"log_3 (4,5·18) = log_3 81 = 4."],
+["log_7 392 − log_7 8 = ?",["2","49","1","384"],"log_7 (392 / 8) = log_7 49 = 2."],
+["Löse 3^x = 1/9.",["x = −2","x = 2","x = −3","x = ⅓"],"1/9 = 3^{−2}."],
+["Welches Logarithmusgesetz stimmt?",["log_a (u·v) = log_a u + log_a v","log_a (u·v) = log_a u · log_a v","log_a (u + v) = log_a u · log_a v","log_a (u + v) = log_a u + log_a v"],"Produkt im Logarithmus → Summe der Logarithmen."],
+["log_a (u^r) = ?",["r·log_a u","(log_a u)^r","log_a r · u","r + log_a u"],"Der Exponent wird zum Faktor."],
+["log_a 1 = ?",["0","1","a","nicht definiert"],"a^0 = 1."],
+["Löse 4,5^x = 15.",["x = log_{4,5} 15 ≈ 1,80","x = 15/4,5 ≈ 3,33","x = log_{15} 4,5 ≈ 0,56","x ≈ 67,5"],"x = ln 15 / ln 4,5 ≈ 1,80."],
+["Eine Größe wächst wöchentlich um 20 %. Nach wie vielen Wochen hat sie sich verdoppelt?",["ca. 3,8 Wochen","5 Wochen","ca. 2,5 Wochen","10 Wochen"],"1,2^x = 2 → x = ln 2 / ln 1,2 ≈ 3,80."]
+]],
+["e-Funktion & ln",[
+["Welchen Wert hat die eulersche Zahl e ungefähr?",["2,718","3,142","1,618","2,178"],"e ≈ 2,71828…"],
+["Was ist das Besondere an f(x) = e^x?",["f′(x) = e^x: Sie ist ihre eigene Ableitung","f′(x) = x·e^{x−1}","f′(x) = 1","Sie hat eine Nullstelle bei x = 1"],"An jeder Stelle ist die Steigung so groß wie der Funktionswert."],
+["Durch welchen Punkt geht jeder Graph von f(x) = e^x?",["(0 | 1)","(1 | 0)","(0 | 0)","(1 | 1)"],"e^0 = 1."],
+["Hat f(x) = e^x eine Nullstelle?",["Nein, e^x > 0 für alle x","Ja, bei x = 0","Ja, bei x = 1","Ja, bei x = −1"],"e^x ist immer positiv. Für x → −∞ nähert sich der Graph der x-Achse nur an."],
+["Asymptote von f(x) = e^x?",["die x-Achse (y = 0) für x → −∞","die y-Achse","y = 1","y = e"],"lim_{x→−∞} e^x = 0."],
+["Krümmung und Monotonie von f(x) = e^x?",["streng monoton steigend, linksgekrümmt","streng monoton fallend, linksgekrümmt","streng monoton steigend, rechtsgekrümmt","nicht monoton"],"f′(x) = f″(x) = e^x > 0."],
+["Wie entsteht der Graph von f(x) = e^{−x} aus dem von e^x?",["Spiegelung an der y-Achse","Spiegelung an der x-Achse","Verschiebung nach unten","Streckung"],"x wird durch −x ersetzt."],
+["Wie entsteht der Graph von f(x) = −e^x aus dem von e^x?",["Spiegelung an der x-Achse","Spiegelung an der y-Achse","Verschiebung nach links","Stauchung"],"Alle Funktionswerte wechseln das Vorzeichen."],
+["Asymptote von f(x) = e^x − 3?",["y = −3","y = 3","y = 0","x = −3"],"Der Summand verschiebt den Graphen um 3 nach unten, die Asymptote auch."],
+["Der natürliche Logarithmus ln x ist die Umkehrfunktion von …",["e^x","10^x","1/x","x^e"],"ln x = log_e x, also e^{ln x} = x und ln(e^x) = x."],
+["ln 1 = ?",["0","1","e","nicht definiert"],"e^0 = 1."],
+["ln e = ?",["1","0","e","2,718"],"e^1 = e."],
+["ln 0 = ?",["nicht definiert","0","1","−1"],"e^x ist nie 0. ln x ist nur für x > 0 definiert."],
+["ln(e^4) = ?",["4","e^4","4e","1"],"ln und e^x heben sich auf."],
+["Vereinfache e^2·e^3.",["e^5","e^6","e","2e^5"],"Potenzgesetz: Exponenten addieren."],
+["Löse e^x = 5.",["x = ln 5","x = 5","x = e^5","x = 5/e"],"Beide Seiten logarithmieren."],
+["Löse e^{2x} = 7.",["x = ln(7)/2 ≈ 0,97","x = ln 14","x = 3,5","x = 2·ln 7"],"2x = ln 7 → x = ln(7) / 2."],
+["Löse 0,123·3^x = 269,001.",["x = 7","x = 6","x = 2187","x ≈ 7,7"],"3^x = 2187 → x = ln 2187 / ln 3 = 7."],
+["Ableitung von f(x) = ln x?",["1/x","ln x","e^x","x·ln x"],"Das ist eine Regel, die man sich merken muss."],
+["Wie schreibt man 2^x mit der Basis e?",["e^{x·ln 2}","e^{2x}","e^{x/2}","2·e^x"],"2 = e^{ln 2} → 2^x = e^{x·ln 2}."],
+["Ableitung von f(x) = 3^x?",["ln(3)·3^x","3^x","x·3^{x−1}","3^x / ln 3"],"3^x = e^{x·ln 3} → mit der Kettenregel: ln(3)·3^x."]
+]],
+["Produkt- & Kettenregel",[
+["Wie lautet die Produktregel für f = u·v?",["f′ = u′·v + u·v′","f′ = u′·v′","f′ = u′·v − u·v′","f′ = u·v′"],"Abwechselnd je einen Faktor ableiten und addieren."],
+["Ableitung von d(x) = x^2·(2x − 1)?",["6x^2 − 2x","4x","6x^2 + 2x","6x^2 − 1"],"u′v + uv′ = 2x(2x − 1) + x^2·2 = 6x^2 − 2x."],
+["Ableitung von f(x) = (x^6 − 2)(4x^4 + 7)?",["40x^9 + 42x^5 − 32x^3","96x^8","24x^9 + 16x^3","40x^9 + 42x^5"],"6x^5(4x^4 + 7) + (x^6 − 2)·16x^3 = 24x^9 + 42x^5 + 16x^9 − 32x^3."],
+["Wie lautet die Kettenregel für d(x) = f(g(x))?",["d′(x) = f′(g(x))·g′(x)","d′(x) = f′(g(x))","d′(x) = f′(x)·g′(x)","d′(x) = f(g′(x))"],"Äußere Ableitung mal innere Ableitung."],
+["Ableitung von d(x) = (2x + 3)^3?",["6(2x + 3)^2","3(2x + 3)^2","6(2x + 3)^3","3(2x)^2"],"Außen: 3(…)^2, innen: 2 → 6(2x + 3)^2."],
+["Ableitung von f(x) = (3x − 1)^2?",["6(3x − 1)","2(3x − 1)","6x","9x − 3"],"2(3x − 1)·3 = 6(3x − 1) = 18x − 6."],
+["Ableitung von f(x) = √(2x + 1)?",["1 / √(2x + 1)","1 / (2√(2x + 1))","2√(2x + 1)","2 / √(2x + 1)"],"1 / (2√(2x + 1)) · 2 = 1 / √(2x + 1)."],
+["Ableitung von f(x) = e^{2x}?",["2e^{2x}","e^{2x}","2x·e^{2x}","e^2"],"Innere Ableitung von 2x ist 2."],
+["Ableitung von f(t) = e^{−0,5t}?",["−0,5e^{−0,5t}","e^{−0,5t}","0,5e^{−0,5t}","−0,5t·e^{−0,5t}"],"Innere Ableitung: −0,5."],
+["Ableitung von f(x) = 5e^{3x + 1}?",["15e^{3x + 1}","5e^{3x + 1}","15e^{3x}","(3x + 1)·5e^{3x}"],"5 · e^{3x + 1} · 3."],
+["Ableitung von f(x) = e^{x^2}?",["2x·e^{x^2}","e^{x^2}","x^2·e^{x^2 − 1}","2e^{x^2}"],"Innere Funktion x^2, innere Ableitung 2x."],
+["Ableitung von f(x) = ln(2x)?",["1/x","1/(2x)","2/x^2","2·ln x"],"1/(2x) · 2 = 1/x. Alternativ: ln(2x) = ln 2 + ln x."],
+["Ableitung von f(x) = x·e^x?",["(x + 1)·e^x","e^x","x·e^x","(x − 1)·e^x"],"Produktregel: 1·e^x + x·e^x."],
+["Ableitung von f(x) = (x + 2)·e^x?",["(x + 3)·e^x","(x + 2)·e^x","e^x","(x + 1)·e^x"],"1·e^x + (x + 2)·e^x = (x + 3)e^x."],
+["Ableitung von f(x) = (x^2 − 2x)·e^x?",["(x^2 − 2)·e^x","(2x − 2)·e^x","(x^2 − 4x + 2)·e^x","(x^2 − 2x)·e^x"],"(2x − 2)e^x + (x^2 − 2x)e^x = (x^2 − 2)e^x."],
+["Ableitung von p(t) = 80 + 120t·e^{−0,5t}?",["(120 − 60t)·e^{−0,5t}","120·e^{−0,5t}","−60t·e^{−0,5t}","80 + (120 − 60t)·e^{−0,5t}"],"Produkt- und Kettenregel: 120e^{−0,5t} + 120t·(−0,5)e^{−0,5t}. Die 80 fällt weg."]
+]],
+["e-Funktionen untersuchen",[
+["Warum darf man bei (x + 3)·e^x = 0 den Faktor e^x ignorieren?",["Weil e^x nie 0 wird","Weil e^x = 1 ist","Weil e^x immer negativ ist","Darf man nicht"],"Satz vom Nullprodukt: Nur x + 3 kann 0 werden."],
+["Nullstelle von f(x) = (x + 2)·e^x?",["x = −2","x = 0","x = 2","keine"],"x + 2 = 0, denn e^x > 0."],
+["f(x) = (x + 2)·e^x, f′(x) = (x + 3)·e^x. Extrempunkt?",["Tiefpunkt bei x = −3","Hochpunkt bei x = −3","Tiefpunkt bei x = −2","Hochpunkt bei x = 0"],"f′(−3) = 0, f″(x) = (x + 4)e^x → f″(−3) = e^{−3} > 0 → Tiefpunkt (−3 | −e^{−3})."],
+["f(x) = (x + 2)·e^x, f″(x) = (x + 4)·e^x. Wendestelle?",["x = −4","x = −3","x = −2","x = 4"],"x + 4 = 0, f‴(x) = (x + 5)e^x → f‴(−4) ≠ 0."],
+["Verhalten von f(x) = (x + 2)·e^x für x → −∞?",["f(x) → 0","f(x) → −∞","f(x) → +∞","f(x) → −2"],"e^x geht schneller gegen 0 als x + 2 gegen −∞."],
+["Verhalten von f(x) = x·e^{−x} für x → +∞?",["f(x) → 0","f(x) → +∞","f(x) → −∞","f(x) → 1"],"Die e-Funktion „gewinnt“: e^{−x} → 0 schneller, als x wächst."],
+["f(x) = (x − 1)·e^{x+1}. Extrempunkt?",["Tiefpunkt T(0 | −e)","Hochpunkt H(0 | −e)","Tiefpunkt T(1 | 0)","Tiefpunkt T(−1 | −2)"],"f′(x) = x·e^{x+1} = 0 → x = 0; f(0) = −e. Vorzeichenwechsel von f′ von − nach + → Tiefpunkt."],
+["f(x) = (x − 1)·e^{x+1}. Wendepunkt?",["W(−1 | −2)","W(0 | −e)","W(1 | 0)","W(−2 | −3e^{−1})"],"f″(x) = (x + 1)e^{x+1} = 0 → x = −1; f(−1) = −2·e^0 = −2."],
+["f(x) = (x − 1)·e^{x+1}, W(−1 | −2), f′(−1) = −1. Wendetangente?",["y = −x − 3","y = −x − 2","y = x − 1","y = −2x − 4"],"−2 = −1·(−1) + n → n = −3."],
+["Puls p(t) = 80 + 120t·e^{−0,5t} (t in min). Puls nach 1 Minute?",["ca. 153","ca. 200","ca. 80","ca. 168"],"p(1) = 80 + 120·e^{−0,5} ≈ 80 + 72,8 ≈ 152,8."],
+["Puls p(t) = 80 + 120t·e^{−0,5t}, p′(t) = (120 − 60t)·e^{−0,5t}. Wann ist der Puls maximal?",["nach 2 Minuten, ca. 168","nach 4 Minuten, ca. 197","nach 2 Minuten, ca. 200","nach 1 Minute, ca. 153"],"120 − 60t = 0 → t = 2. p(2) = 80 + 240·e^{−1} ≈ 168,3."],
+["Puls p′(t) = (120 − 60t)·e^{−0,5t}. Änderungsrate bei t = 3?",["ca. −13,4 Schläge/min pro Minute","ca. +13,4","ca. −60","0"],"p′(3) = −60·e^{−1,5} ≈ −13,39. Der Puls sinkt."],
+["Puls p″(t) = (30t − 120)·e^{−0,5t}. Wann sinkt der Puls am stärksten?",["nach 4 Minuten","nach 2 Minuten","nach 0 Minuten","nie"],"Stärkste Abnahme = Minimum von p′ → Wendestelle: 30t − 120 = 0 → t = 4."],
+["Tee: T(t) = 20 + 75·e^{−0,1t} (t in min, T in °C). Anfangstemperatur?",["95 °C","75 °C","20 °C","100 °C"],"T(0) = 20 + 75·1 = 95."],
+["Tee: T(t) = 20 + 75·e^{−0,1t}. Wann ist der Tee auf 50 °C abgekühlt?",["nach ca. 9,2 min","nach ca. 4 min","nach ca. 15 min","nach 5 min"],"75e^{−0,1t} = 30 → e^{−0,1t} = 0,4 → t = −10·ln 0,4 ≈ 9,16."],
+["Tee: T(t) = 20 + 75·e^{−0,1t}. Welche Temperatur wird nie unterschritten?",["20 °C","0 °C","50 °C","75 °C"],"Für t → ∞ gilt e^{−0,1t} → 0, also T → 20 (Raumtemperatur)."],
+["T(t) = 20 + 75·e^{−0,1t} und G(t) = 20 + 65·e^{−0,08t}. Wann sind beide gleich warm?",["nach ca. 7,2 min","nach ca. 10 min","nach ca. 0,14 min","nie"],"75e^{−0,1t} = 65e^{−0,08t} → e^{0,02t} = 15/13 → t = 50·ln(15/13) ≈ 7,16."]
+]]
+];
 const m=document.getElementById("m");
-let i,p;
-function el(t,text){const e=document.createElement(t);e.textContent=text;m.append(e);return e}
-function start(){i=p=0;show()}
+let Q,i,p,wrong;
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+const fmt=s=>esc(s).replace(/\^\{([^}]*)\}/g,"<sup>$1</sup>").replace(/\^(.)/g,"<sup>$1</sup>").replace(/_\{([^}]*)\}/g,"<sub>$1</sub>").replace(/_(\w)/g,"<sub>$1</sub>");
+const mix=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function el(t,html,c){const e=document.createElement(t);e.innerHTML=html;if(c)e.className=c;m.append(e);return e}
+function menu(){
+  m.innerHTML="";
+  el("h1","Kurvenjagd");el("p","Analysis 12 GK: von ganzrationalen Funktionen bis zur e-Funktion.","k");
+  const all=T.flatMap(([n,qs])=>qs.map(q=>[n,...q]));
+  el("button",`Alle Themen (${all.length} Fragen)`,"go").onclick=()=>start(all);
+  el("button","Zufallsmix: 20 Fragen","go").onclick=()=>start(mix(all).slice(0,20));
+  T.forEach(([n,qs],k)=>el("button",`${k+1}. ${n} <span class="k">(${qs.length})</span>`).onclick=()=>start(qs.map(q=>[n,...q])));
+}
+function start(list){Q=list;i=p=0;wrong=[];show()}
 function show(){
   m.innerHTML="";
-  if(i===Q.length){el("h2","Fertig!");el("p",`${p} von ${Q.length} richtig.`);el("button","Nochmal spielen").onclick=start;return}
-  const [q,r,...f]=Q[i];
-  el("p",`Frage ${i+1} von ${Q.length}`);el("h2",q);
-  const bs=[r,...f].sort(()=>Math.random()-.5).map(a=>{const b=el("button",a);b.onclick=()=>{
-    bs.forEach(x=>{x.disabled=true;if(x.textContent===r)x.className="ok"});
-    if(a===r)p++;else b.className="no";
-    el("p",a===r?"Richtig!":"Falsch. Richtig ist: "+r);
-    el("button",i<Q.length-1?"Weiter":"Ergebnis").onclick=()=>{i++;show()};
+  if(i===Q.length){
+    el("h2","Fertig!");el("p",`${p} von ${Q.length} richtig.`);
+    if(wrong.length)el("button",`Falsche wiederholen (${wrong.length})`,"go").onclick=()=>start(wrong);
+    el("button","Nochmal","go").onclick=()=>start(Q);
+    el("button","Zur Themenauswahl","go").onclick=menu;
+    return;
+  }
+  const [n,q,[r,...f],e]=Q[i];
+  el("p",`${n} · Frage ${i+1} von ${Q.length}`,"k");el("h2",fmt(q));
+  const bs=mix([r,...f]).map(a=>{const b=el("button",fmt(a));b.ok=a===r;b.onclick=()=>{
+    bs.forEach(x=>{x.disabled=true;if(x.ok)x.className="ok"});
+    if(b.ok)p++;else{b.className="no";wrong.push(Q[i])}
+    el("p",b.ok?"<b>Richtig!</b>":"<b>Falsch.</b> Richtig ist: "+fmt(r));
+    el("p",fmt(e),"e");
+    el("button",i<Q.length-1?"Weiter":"Ergebnis","go").onclick=()=>{i++;show()};
   };return b});
 }
-start();
+menu();
 </script>
 </body>
 </html>
