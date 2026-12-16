@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurvenjagd: Exponentialfunktionen</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#111827;--line:#cbd5e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--fg:#f3f4f6;--line:#475569}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111827;--fg:#f3f4f6;--line:#475569}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:24px 16px}
+button{display:block;width:100%;margin-top:10px;padding:12px;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px}
+button.ok{background:#15803d;color:#fff}
+button.no{background:#b91c1c;color:#fff}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script>
+// Frage | richtig | falsch | falsch
+const Q=`Was ist 2³?|8|6|9
+Was ist 5⁰?|1|0|5
+Was ist e⁰?|1|0|e
+f(x) = 2ˣ. Was ist f(4)?|16|8|6
+f(x) = 3 · 2ˣ. Was ist f(0)?|3|0|6
+f(x) = 5 · 2ˣ. Was ist f(2)?|20|100|10
+Anfangswert von f(x) = 7 · 3ˣ?|7|3|21
+Wachstumsfaktor von f(x) = 7 · 3ˣ?|3|7|21
+f(x) = 2ˣ ist …|wachsend|fallend|konstant
+f(x) = 0,5ˣ ist …|fallend|wachsend|konstant
+Löse: 2ˣ = 8|x = 3|x = 4|x = 6
+Löse: eˣ = 1|x = 0|x = 1|x = e
+Löse: eˣ = 5|x = ln(5)|x = 5|x = e⁵
+Ableitung von eˣ?|eˣ|x · eˣ⁻¹|1
+Ableitung von e²ˣ?|2 · e²ˣ|e²ˣ|2x · e²ˣ
+Vereinfache: e² · e³|e⁵|e⁶|e
+Wo schneidet y = 2ˣ die y-Achse?|(0 | 1)|(0 | 2)|(1 | 0)
+Hat eˣ eine Nullstelle?|Nein|Ja, bei x = 0|Ja, bei x = 1
+10 Bakterien verdoppeln sich stündlich. Wie viele nach 3 Stunden?|80|60|30
+40 g, Halbwertszeit 1 Tag. Rest nach 2 Tagen?|10 g|20 g|0 g`.split("\n").map(z=>z.split("|"));
+const m=document.getElementById("m");
+let i,p;
+function el(t,text){const e=document.createElement(t);e.textContent=text;m.append(e);return e}
+function start(){i=p=0;show()}
+function show(){
+  m.innerHTML="";
+  if(i===Q.length){el("h2","Fertig!");el("p",`${p} von ${Q.length} richtig.`);el("button","Nochmal spielen").onclick=start;return}
+  const [q,r,...f]=Q[i];
+  el("p",`Frage ${i+1} von ${Q.length}`);el("h2",q);
+  const bs=[r,...f].sort(()=>Math.random()-.5).map(a=>{const b=el("button",a);b.onclick=()=>{
+    bs.forEach(x=>{x.disabled=true;if(x.textContent===r)x.className="ok"});
+    if(a===r)p++;else b.className="no";
+    el("p",a===r?"Richtig!":"Falsch. Richtig ist: "+r);
+    el("button",i<Q.length-1?"Weiter":"Ergebnis").onclick=()=>{i++;show()};
+  };return b});
+}
+start();
+</script>
+</body>
+</html>
